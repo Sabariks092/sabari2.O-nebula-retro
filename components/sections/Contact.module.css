@@ -1,0 +1,214 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 600px);
+  gap: clamp(40px, 6vw, 90px);
+  align-items: start;
+}
+
+.direct {
+  margin-top: 40px;
+}
+.dh {
+  margin: 0 0 12px;
+  font: 400 12px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet-l);
+}
+.direct ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.direct a {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+  transition: padding 0.4s var(--e), color 0.3s;
+}
+.direct a:hover {
+  padding-left: 12px;
+  color: var(--violet-l);
+}
+.direct small {
+  font: 400 12px var(--mono);
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.direct span {
+  overflow-wrap: anywhere;
+}
+.direct i {
+  font-style: normal;
+  color: var(--dim);
+}
+
+/* form */
+.form {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: clamp(24px, 3vw, 38px);
+}
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.fld {
+  display: grid;
+  gap: 8px;
+}
+.fld > span {
+  font-size: 14px;
+  color: var(--dim);
+}
+.fld b {
+  color: var(--rose);
+  font-weight: 400;
+}
+.fld small {
+  color: var(--faint);
+}
+.fld input,
+.fld select,
+.fld textarea {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: 400 16px var(--sans);
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.fld textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+.fld select option {
+  background: #0c1030;
+  color: #eeeaf8;
+}
+.fld input::placeholder,
+.fld textarea::placeholder {
+  color: var(--faint);
+}
+.fld input:focus,
+.fld select:focus,
+.fld textarea:focus {
+  border-color: var(--violet-l);
+  background: rgba(157, 130, 255, 0.06);
+  box-shadow: 0 0 0 4px rgba(157, 130, 255, 0.14);
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.submitRow button:disabled {
+  opacity: 0.6;
+}
+.msg {
+  margin: 0;
+  font-size: 15px;
+}
+.ok {
+  color: #3be58c;
+}
+.bad {
+  color: var(--rose);
+}
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .row2 { grid-template-columns: 1fr; }
+  .direct a { grid-template-columns: 1fr auto; }
+  .direct small { grid-column: 1 / -1; }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .dh {
+  font-size: 17px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .direct ul {
+  border-top: 2px solid var(--border);
+}
+:global(html[data-theme="retro"]) .direct a {
+  border-bottom: 2px dashed var(--border);
+  font-size: 21px;
+}
+:global(html[data-theme="retro"]) .direct a:hover {
+  background: var(--accent);
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .direct small {
+  font-size: 16px;
+  color: #5c5a36;
+}
+:global(html[data-theme="retro"]) .direct i {
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .fld > span {
+  font-size: 19px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .fld b {
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .fld small {
+  color: #5c5a36;
+}
+:global(html[data-theme="retro"]) .fld input,
+:global(html[data-theme="retro"]) .fld select,
+:global(html[data-theme="retro"]) .fld textarea {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--butter);
+  color: var(--primary);
+  font: 400 20px var(--sans);
+}
+:global(html[data-theme="retro"]) .fld select option {
+  background: var(--surface);
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .fld input::placeholder,
+:global(html[data-theme="retro"]) .fld textarea::placeholder {
+  color: #8a875a;
+}
+:global(html[data-theme="retro"]) .fld input:focus,
+:global(html[data-theme="retro"]) .fld select:focus,
+:global(html[data-theme="retro"]) .fld textarea:focus {
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+:global(html[data-theme="retro"]) .msg {
+  font-size: 19px;
+}
+:global(html[data-theme="retro"]) .ok {
+  padding: 2px 8px;
+  background: var(--accent);
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .bad {
+  padding: 2px 8px;
+  background: var(--primary);
+  color: var(--butter);
+}

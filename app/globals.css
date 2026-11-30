@@ -1,0 +1,296 @@
+/* =========================================================
+   Theme tokens
+   ========================================================= */
+:root {
+  --ink: #030412;
+  --ink-2: #06091f;
+  --ink-3: #0c1030;
+  --line: rgba(196, 188, 255, 0.14);
+  --violet: #5c33cc;
+  --violet-l: #9d82ff;
+  --rose: #f28bc0;
+  --aqua: #6fe3ee;
+  --paper: #eeeaf8;
+
+  --text: var(--paper);
+  --dim: rgba(238, 234, 248, 0.68);
+  --faint: rgba(238, 234, 248, 0.42);
+
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+
+  --max: 1320px;
+  --gut: clamp(20px, 4vw, 56px);
+  --e: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  font: 400 17px/1.6 var(--sans);
+  background: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--violet);
+  color: #fff;
+}
+
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* =========================================================
+   Background stack
+   ========================================================= */
+.poster {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* painted-sky fallback for no-WebGL / first paint */
+  background:
+    radial-gradient(60% 50% at 62% 58%, rgba(255, 215, 176, 0.55), transparent 60%),
+    radial-gradient(80% 70% at 75% 70%, rgba(244, 145, 127, 0.7), transparent 70%),
+    linear-gradient(155deg, #12082f 0%, #3b1766 30%, #7a2a8f 55%, #e2708f 80%, #f4a38a 100%);
+  opacity: 0.8;
+  transition: opacity 1.2s;
+}
+html.has-webgl.is-loaded .poster {
+  opacity: 0;
+}
+html.no-webgl .poster {
+  opacity: 0.9;
+}
+
+.gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+html.has-webgl.is-loaded .gl {
+  opacity: 1;
+}
+html.no-webgl .gl {
+  display: none;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* light touch: keep the landscape vivid, darken only the far left where copy sits */
+  background:
+    linear-gradient(90deg, rgba(3, 4, 18, 0.35) 0%, rgba(3, 4, 18, 0.08) 45%, transparent 70%),
+    radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(3, 4, 18, 0.4) 100%);
+}
+
+html.has-cursor [data-cursor] {
+  cursor: none;
+}
+html.is-drag,
+html.is-drag * {
+  user-select: none;
+}
+
+.trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet), var(--rose), var(--aqua));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- custom cursor ---------- */
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor.on {
+  opacity: 1;
+}
+.cur-d,
+.cur-r {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cur-d {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+}
+.cur-r {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+}
+.cur-r::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 206, 255, 0.5);
+  transition: transform 0.4s var(--e), background 0.3s, border-color 0.3s;
+}
+.cursor.is-link .cur-r::before {
+  transform: scale(1.6);
+  background: rgba(157, 130, 255, 0.14);
+  border-color: var(--violet-l);
+}
+.cursor.is-view .cur-r::before {
+  transform: scale(2.4);
+  background: rgba(92, 51, 204, 0.85);
+  border-color: transparent;
+}
+.cur-r b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor.is-view b {
+  opacity: 1;
+}
+html.has-cursor,
+html.has-cursor body,
+html.has-cursor a,
+html.has-cursor button {
+  cursor: none;
+}
+
+/* =========================================================
+   Layout primitives
+   ========================================================= */
+main {
+  position: relative;
+  z-index: 2;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gut);
+}
+
+.sec {
+  position: relative;
+  padding: clamp(110px, 16vh, 190px) 0;
+}
+
+.kick {
+  margin: 0 0 18px;
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet-l);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(10, 10, 32, 0.88);
+  font-size: 14px;
+  color: var(--dim);
+  margin: 0 0 26px;
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3be58c;
+  box-shadow: 0 0 0 0 rgba(59, 229, 140, 0.6);
+  animation: ping 2.2s infinite;
+}
+@keyframes ping {
+  0% { box-shadow: 0 0 0 0 rgba(59, 229, 140, 0.6); }
+  70%, 100% { box-shadow: 0 0 0 10px rgba(59, 229, 140, 0); }
+}
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+html.reduced *,
+html.reduced *::before,
+html.reduced *::after {
+  animation-duration: 0.01s !important;
+  transition-duration: 0.01s !important;
+}
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .scrim {
+    background: linear-gradient(0deg, rgba(3, 4, 18, 0.82) 10%, rgba(3, 4, 18, 0.35) 60%, rgba(3, 4, 18, 0.2));
+  }
+}

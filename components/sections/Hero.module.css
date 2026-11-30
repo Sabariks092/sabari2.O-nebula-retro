@@ -1,0 +1,190 @@
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  padding: 140px 0 clamp(70px, 11vh, 120px);
+}
+
+.h {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.hi {
+  display: block;
+  margin-bottom: 0.25em;
+  font-size: clamp(22px, 2.4vw, 38px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--dim);
+}
+.name {
+  display: block;
+  font-size: clamp(44px, 6.6vw, 118px);
+}
+.name2 {
+  font-size: clamp(36px, 5.2vw, 92px);
+}
+.wd {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.24em;
+}
+.ch {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff 30%, #cfc4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  transform: translateY(0.45em) rotate(6deg);
+  filter: blur(8px);
+  transition: opacity 0.9s var(--e), transform 1.2s var(--e), filter 1s var(--e);
+  transition-delay: calc(0.25s + var(--i) * 35ms);
+}
+:global(html.is-loaded) .ch,
+:global(html:not(.js)) .ch,
+:global(html.reduced) .ch {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.tagline {
+  max-width: 760px;
+  margin: 28px 0 0;
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 34px 0 0;
+}
+
+.where {
+  margin: 26px 0 0;
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cue {
+  position: absolute;
+  right: var(--gut);
+  bottom: clamp(70px, 11vh, 120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font: 400 11px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  writing-mode: vertical-rl;
+}
+.cue i {
+  position: relative;
+  width: 1px;
+  height: 70px;
+  overflow: hidden;
+  background: linear-gradient(var(--violet-l), transparent);
+}
+.cue i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -30%;
+  height: 30%;
+  background: #fff;
+  animation: cue 2s var(--e) infinite;
+}
+@keyframes cue {
+  to { top: 110%; }
+}
+
+@media (max-width: 760px) {
+  .hero { padding-bottom: 60px; }
+  .cue { display: none; }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .h {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0.9;
+}
+:global(html[data-theme="retro"]) .hi {
+  color: var(--primary);
+  font-size: clamp(28px, 2.8vw, 44px);
+  font-weight: 400;
+}
+:global(html[data-theme="retro"]) .name {
+  font-size: clamp(48px, 7.8vw, 140px);
+}
+:global(html[data-theme="retro"]) .name2 {
+  font-size: clamp(32px, 6.2vw, 110px);
+}
+:global(html[data-theme="retro"]) .ch {
+  background: none;
+  color: var(--primary);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: 5px 5px 0 var(--accent);
+  filter: none;
+}
+:global(html[data-theme="retro"]) .tagline {
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-weight: 400;
+}
+:global(html[data-theme="retro"]) .where {
+  font-size: 17px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .cue {
+  font-size: 15px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .cue i {
+  width: 3px;
+  background: var(--primary);
+}
+:global(html[data-theme="retro"]) .cue i::after {
+  background: var(--accent);
+}
+
+/* availability pill (admin: Profile -> Availability) */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px 10px 0;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--dim);
+}
+.avail::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3be58c;
+  box-shadow: 0 0 10px #3be58c;
+}
+:global(html[data-theme="retro"]) .avail {
+  border: 2px solid var(--primary);
+  border-radius: 0;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .avail::before {
+  border-radius: 0;
+  box-shadow: none;
+}

@@ -1,0 +1,27 @@
+.scrub {
+  margin: 0;
+}
+.scrub span {
+  opacity: 0.18;
+  transition: opacity 0.4s, color 0.4s;
+}
+.scrub span.on {
+  opacity: 1;
+}
+.scrub .em {
+  color: var(--violet-l);
+}
+:global(html.reduced) .scrub span {
+  opacity: 1;
+}
+
+:global(html[data-theme="retro"]) .scrub span {
+  opacity: 0.25;
+}
+:global(html[data-theme="retro"]) .scrub span.on {
+  opacity: 1;
+}
+:global(html[data-theme="retro"]) .scrub .em.on {
+  background: var(--accent);
+  color: var(--primary);
+}

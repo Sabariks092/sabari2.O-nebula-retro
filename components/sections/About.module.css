@@ -1,0 +1,104 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px);
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+.line {
+  display: block;
+}
+
+.card {
+  padding: clamp(26px, 3vw, 40px);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.mono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--violet), var(--violet-l));
+  color: #fff;
+  font: 500 16px var(--mono);
+}
+.who {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+.role {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+.text {
+  display: grid;
+  gap: 18px;
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.6;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 28px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+
+@media (max-width: 980px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .head,
+:global(html[data-theme="retro"]) .links {
+  border-color: var(--border);
+  border-width: 2px;
+  border-style: dashed;
+  border-left: 0;
+  border-right: 0;
+}
+:global(html[data-theme="retro"]) .head { border-top: 0; }
+:global(html[data-theme="retro"]) .links { border-bottom: 0; }
+:global(html[data-theme="retro"]) .mono {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--primary);
+  font: 400 24px var(--sans);
+}
+:global(html[data-theme="retro"]) .who {
+  font-size: 24px;
+  font-weight: 400;
+}
+:global(html[data-theme="retro"]) .role {
+  color: var(--primary);
+  font-size: 18px;
+}
+:global(html[data-theme="retro"]) .text {
+  font-size: clamp(20px, 1.5vw, 22px);
+  line-height: 1.45;
+}
+:global(html[data-theme="retro"]) .links {
+  font-size: 19px;
+}
+
+/* profile photo (admin → Profile) replaces the initials tile */
+.avatar {
+  object-fit: cover;
+  padding: 0;
+}
+:global(html[data-theme="retro"]) .avatar {
+  background: var(--surface);
+}

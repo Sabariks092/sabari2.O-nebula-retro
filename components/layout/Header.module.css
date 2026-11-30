@@ -1,0 +1,221 @@
+.top {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px var(--gut);
+  transition: background 0.4s, padding 0.4s, backdrop-filter 0.4s;
+}
+.scrolled {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: rgba(3, 4, 18, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--violet), var(--violet-l));
+  color: #fff;
+  font: 500 15px var(--mono);
+  letter-spacing: 0.04em;
+}
+.name {
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.nav {
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(10, 10, 32, 0.88);
+}
+.nav a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--dim);
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.3s, background 0.3s;
+}
+.nav a:hover {
+  color: var(--text);
+}
+.nav .on {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.cta {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 15px;
+}
+.cta i {
+  width: 30px;
+  height: 30px;
+}
+
+.menu {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(10, 10, 32, 0.88);
+}
+.menu span {
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  height: 1.5px;
+  background: var(--text);
+  transition: transform 0.4s var(--e), top 0.4s var(--e);
+}
+.menu span:nth-child(1) { top: 17px; }
+.menu span:nth-child(2) { top: 25px; }
+.menu[aria-expanded="true"] span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.menu[aria-expanded="true"] span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+
+/* mobile sheet */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  padding: 100px var(--gut) 40px;
+  background: rgba(3, 4, 18, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.sheetOpen {
+  opacity: 1;
+  visibility: visible;
+}
+.sheet nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet nav a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: clamp(36px, 9vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  translate: 0 20px;
+  opacity: 0;
+  transition: translate 0.6s var(--e), opacity 0.5s;
+  transition-delay: calc(var(--i) * 50ms);
+}
+.sheetOpen nav a {
+  translate: none;
+  opacity: 1;
+}
+.sheet small {
+  font: 400 13px var(--mono);
+  color: var(--violet-l);
+}
+.sheetLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 0;
+  color: var(--dim);
+}
+
+@media (max-width: 1080px) {
+  .nav { display: none; }
+  .menu { display: block; }
+}
+@media (max-width: 560px) {
+  .end .cta { display: none; }
+  .name { display: none; }
+  .top { gap: 10px; }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .scrolled {
+  background: var(--butter);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 2px solid var(--border);
+}
+:global(html[data-theme="retro"]) .mark {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--primary);
+  font: 400 22px var(--sans);
+}
+:global(html[data-theme="retro"]) .name {
+  font-weight: 400;
+  font-size: 24px;
+}
+:global(html[data-theme="retro"]) .nav {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--border);
+}
+:global(html[data-theme="retro"]) .nav a {
+  border-radius: 0;
+  color: var(--primary);
+  font-size: 19px;
+  font-weight: 400;
+}
+:global(html[data-theme="retro"]) .nav .on {
+  background: var(--accent);
+  outline: 2px solid var(--border);
+}
+:global(html[data-theme="retro"]) .menu {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+}
+:global(html[data-theme="retro"]) .menu span {
+  height: 3px;
+}
+:global(html[data-theme="retro"]) .sheet {
+  background: var(--butter);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:global(html[data-theme="retro"]) .sheet nav a {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:global(html[data-theme="retro"]) .sheet small {
+  color: var(--secondary);
+  font-size: 18px;
+}

@@ -1,0 +1,93 @@
+.groups {
+  display: grid;
+  gap: 20px;
+}
+.group {
+  padding: clamp(22px, 2.6vw, 34px);
+}
+.gh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.gh span {
+  font: 400 13px var(--mono);
+  color: var(--violet-l);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.1fr) 2.4fr 1.3fr auto;
+  gap: 8px 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  transition: background 0.3s;
+}
+.row p {
+  margin: 0;
+}
+.title {
+  font-weight: 500;
+  font-size: 17px;
+}
+.what {
+  color: var(--dim);
+  font-size: 15px;
+}
+.stack {
+  font: 400 12px/1.5 var(--mono);
+  color: var(--faint);
+}
+.links {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .gh {
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: clamp(28px, 2.4vw, 36px);
+}
+:global(html[data-theme="retro"]) .gh span {
+  font-size: 18px;
+  color: #5c5a36;
+}
+:global(html[data-theme="retro"]) .row {
+  border-top: 2px dashed var(--border);
+}
+:global(html[data-theme="retro"]) .row:hover {
+  background: rgba(57, 255, 20, 0.18);
+}
+:global(html[data-theme="retro"]) .title {
+  font-weight: 400;
+  font-size: 22px;
+}
+:global(html[data-theme="retro"]) .what {
+  color: var(--primary);
+  font-size: 19px;
+}
+:global(html[data-theme="retro"]) .stack {
+  color: #5c5a36;
+  font-size: 16px;
+}
+:global(html[data-theme="retro"]) .links {
+  font-size: 18px;
+}

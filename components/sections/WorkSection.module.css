@@ -1,0 +1,453 @@
+.work {
+  position: relative;
+}
+
+/* pinned viewport while the section scrolls */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* invisible layer over the 3D cards: drag to turn, shows the "View" cursor */
+.drag {
+  position: absolute;
+  inset: 0 0 0 40%;
+  z-index: 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.panel {
+  pointer-events: auto;
+  width: min(490px, 100%);
+  max-height: calc(100svh - 190px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin-top: 40px;
+  padding: 34px 36px 28px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: rgba(14, 10, 38, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+.heading {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 2.6vw, 44px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.heading em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--violet-l), var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro {
+  margin: 0 0 24px;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.project {
+  animation: swap 0.6s var(--e) both;
+}
+@keyframes swap {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.meta {
+  margin: 0 0 8px;
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--violet-l);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 2.2vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.summary {
+  margin: 0 0 16px;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 400 12px var(--mono);
+  color: var(--dim);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin: 0 0 22px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.status {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--dim);
+  letter-spacing: 0.06em;
+}
+.visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 999px;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 500;
+  font-size: 15px;
+  transition: background 0.3s;
+}
+.visit i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--violet);
+  font-style: normal;
+}
+.visit:hover {
+  background: #6d43e0;
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font: 400 13px var(--mono);
+  color: var(--dim);
+}
+.nav button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  transition: background 0.3s, opacity 0.3s;
+}
+.nav button:hover:not(:disabled) {
+  background: rgba(157, 130, 255, 0.16);
+}
+.nav button:disabled {
+  opacity: 0.3;
+}
+.big {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  font: 300 46px/1 var(--sans);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(157, 130, 255, 0.5);
+}
+
+/* project index along the bottom */
+.index {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 4vh, 40px);
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 2 * var(--gut));
+}
+.hint {
+  margin: 0;
+  font: 400 11px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.index ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(10, 10, 32, 0.82);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.index button {
+  white-space: nowrap;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  font: 500 13px var(--sans);
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.index button small {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  margin-right: 4px;
+}
+.index button:hover {
+  color: var(--text);
+}
+.index .on {
+  background: rgba(92, 51, 204, 0.35);
+  border-color: rgba(157, 130, 255, 0.5);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .stage {
+    align-items: flex-end;
+    padding-bottom: 110px;
+  }
+  .drag {
+    inset: 0 0 50% 0;
+  }
+  .panel {
+    padding: 22px 20px 18px;
+  }
+  .heading {
+    display: none;
+  }
+  .summary {
+    font-size: 14px;
+  }
+  .index {
+    left: var(--gut);
+    right: var(--gut);
+    transform: none;
+  }
+}
+
+/* ---------- Retro Pixel theme ---------- */
+:global(html[data-theme="retro"]) .panel {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 6px 6px 0 var(--border);
+}
+:global(html[data-theme="retro"]) .heading {
+  letter-spacing: 0;
+  font-size: clamp(36px, 3vw, 52px);
+  line-height: 0.95;
+}
+:global(html[data-theme="retro"]) .heading em {
+  background: var(--accent);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--primary);
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:global(html[data-theme="retro"]) .meta {
+  font-size: 16px;
+  color: #5c5a36;
+}
+:global(html[data-theme="retro"]) .title {
+  font-size: clamp(32px, 2.6vw, 44px);
+  letter-spacing: 0;
+}
+:global(html[data-theme="retro"]) .summary {
+  font-size: 19px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .tags li {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--butter);
+  color: var(--primary);
+  font-size: 15px;
+}
+:global(html[data-theme="retro"]) .visit {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--primary);
+  color: var(--butter);
+  font-size: 19px;
+  box-shadow: 3px 3px 0 var(--accent);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+:global(html[data-theme="retro"]) .visit i {
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .visit:hover {
+  background: var(--primary);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--accent);
+}
+:global(html[data-theme="retro"]) .nav {
+  border-top: 2px dashed var(--border);
+  font-size: 17px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .nav button {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--butter);
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .nav button:hover:not(:disabled) {
+  background: var(--accent);
+}
+:global(html[data-theme="retro"]) .big {
+  font: 400 58px/1 var(--sans);
+  -webkit-text-stroke: 0;
+  color: var(--secondary);
+}
+:global(html[data-theme="retro"]) .hint {
+  font-size: 15px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .index ol {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--border);
+}
+:global(html[data-theme="retro"]) .index button {
+  border-radius: 0;
+  color: var(--primary);
+  font: 400 18px var(--sans);
+}
+:global(html[data-theme="retro"]) .index button small {
+  font: 400 14px var(--mono);
+  color: var(--secondary);
+  filter: brightness(0.6);
+}
+:global(html[data-theme="retro"]) .index .on {
+  background: var(--accent);
+  border-color: var(--border);
+  color: var(--primary);
+}
+
+:global(html[data-theme="retro"]) .intro {
+  color: var(--primary);
+  font-size: 18px;
+}
+:global(html[data-theme="retro"]) .status {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--primary);
+  filter: none;
+}
+:global(html[data-theme="retro"]) .ctas {
+  font-size: 19px;
+}
+
+/* company / role / period line (admin: Works) */
+.org {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: -4px 0 12px;
+  font: 400 13px/1.4 var(--mono);
+  color: var(--dim);
+}
+.org a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+.org span::before {
+  content: "· ";
+  opacity: 0.6;
+}
+.org > span:first-child::before {
+  content: none;
+}
+.shots {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.shots a {
+  display: block;
+  pointer-events: auto;
+}
+.shots img {
+  display: block;
+  width: 72px;
+  height: 45px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: transform 0.3s var(--e), border-color 0.3s;
+}
+.shots a:hover img {
+  transform: translateY(-2px);
+  border-color: var(--violet-l);
+}
+:global(html[data-theme="retro"]) .org {
+  font-size: 16px;
+  color: var(--primary);
+}
+:global(html[data-theme="retro"]) .org a {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+:global(html[data-theme="retro"]) .shots img {
+  border: 2px solid var(--primary);
+  border-radius: 0;
+}
