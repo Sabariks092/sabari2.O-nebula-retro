@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 import { discardUploadsAction } from "@/app/admin/actions";
 import type { Asset } from "@/lib/types";
 import { Field } from "./fields";
+import { useSortable } from "./sortable";
 import { toast } from "./toast";
 
-export type UploadKind = "works" | "experience" | "skills" | "profile" | "resume";
+export type UploadKind = "works" | "experience" | "education" | "skills" | "profile" | "resume";
 
 /** Files uploaded in this browser session that no saved record points at yet. */
 const fresh = new Set<string>();
@@ -90,17 +91,31 @@ function useUploader(kind: UploadKind) {
       }
       return true;
     });
-    const out: Asset[] = [];
-    for (let i = 0; i < ok.length; i++) {
-      setProgress(i / ok.length);
-      try {
-        out.push(await uploadFile(ok[i], kind, (p) => setProgress((i + p) / ok.length)));
-      } catch (err) {
-        toast(`${ok[i].name}: ${err instanceof Error ? err.message : "upload failed"}`, true);
+    if (!ok.length) return [];
+    // up to 3 uploads at once; results keep the order the files were picked in
+    const done = new Array<number>(ok.length).fill(0);
+    const results = new Array<Asset | null>(ok.length).fill(null);
+    const tick = () => setProgress(done.reduce((a, b) => a + b, 0) / ok.length);
+    setProgress(0);
+    let next = 0;
+    const worker = async () => {
+      while (next < ok.length) {
+        const i = next++;
+        try {
+          results[i] = await uploadFile(ok[i], kind, (p) => {
+            done[i] = p;
+            tick();
+          });
+        } catch (err) {
+          toast(`${ok[i].name}: ${err instanceof Error ? err.message : "upload failed"}`, true);
+        }
+        done[i] = 1;
+        tick();
       }
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, ok.length) }, worker));
     setProgress(null);
-    return out;
+    return results.filter((a): a is Asset => !!a);
   }
   return { upload, progress };
 }
@@ -221,7 +236,7 @@ export function ImageInput({
   );
 }
 
-/** Ordered screenshots with captions. */
+/** Ordered images with captions: pick / drop / paste several at once, drag to reorder. */
 export function GalleryInput({
   value,
   onChange,
@@ -230,6 +245,7 @@ export function GalleryInput({
   hint,
   coverUrl,
   onMakeCover,
+  max = 30,
 }: {
   value: Asset[];
   onChange: (a: Asset[]) => void;
@@ -238,44 +254,81 @@ export function GalleryInput({
   hint?: string;
   coverUrl?: string | null;
   onMakeCover?: (a: Asset) => void;
+  max?: number;
 }) {
   const { upload, progress } = useUploader(kind);
+  // the latest list, so captions typed during an upload aren't lost when it finishes
+  const latest = useRef(value);
+  latest.current = value;
+  const room = max - value.length;
   const add = async (files: File[]) => {
-    const list = await upload(files, isImage, 10);
-    if (list.length) onChange([...value, ...list]);
+    const imgs = files.filter(isImage);
+    if (!imgs.length) return;
+    if (imgs.length > room) toast(`Only ${Math.max(room, 0)} more image${room === 1 ? "" : "s"} fit (limit ${max}); the rest were skipped.`, true);
+    const list = await upload(imgs.slice(0, Math.max(room, 0)), isImage, 10);
+    if (list.length) {
+      onChange([...latest.current, ...list]);
+      toast(`${list.length} image${list.length > 1 ? "s" : ""} added. Save to keep them.`);
+    }
   };
-  const move = (i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= value.length) return;
-    const b = [...value];
-    [b[i], b[j]] = [b[j], b[i]];
-    onChange(b);
+  const sorter = useSortable(value, {
+    id: (a) => a.publicId || a.url,
+    axis: "x",
+    disabled: progress != null,
+    onCommit: (next) => onChange(next),
+  });
+  const remove = (a: Asset) => {
+    discardIfFresh(a);
+    onChange(value.filter((x) => x !== a));
   };
   return (
     <Field label={label} hint={hint}>
-      <div className="adm-gallery">
-        {value.map((a, i) => (
-          <div key={a.publicId || a.url} className="item">
+      <div
+        className="adm-gallery"
+        onPaste={(e) => {
+          const files = [...e.clipboardData.files].filter(isImage);
+          if (files.length && progress == null) {
+            e.preventDefault();
+            add(files);
+          }
+        }}
+      >
+        {sorter.list.map((a, i) => (
+          <div key={a.publicId || a.url} className="item" {...sorter.rowProps(a)}>
             <div className="adm-img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cl(a.url)} alt={a.caption ?? ""} />
+              <img src={cl(a.url)} alt={a.caption ?? ""} draggable={false} />
               <span className="tag">{i + 1}{coverUrl === a.url ? " · cover" : ""}</span>
               <div className="bar">
-                <button type="button" className="adm-btn sm icon" aria-label="Move left" disabled={i === 0} onClick={() => move(i, -1)}>←</button>
-                <button type="button" className="adm-btn sm icon" aria-label="Move right" disabled={i === value.length - 1} onClick={() => move(i, 1)}>→</button>
+                <button {...sorter.handleProps(a)} style={{ marginRight: "auto" }} />
                 {onMakeCover && coverUrl !== a.url && (
                   <button type="button" className="adm-btn sm" onClick={() => onMakeCover(a)}>Cover</button>
                 )}
-                <button type="button" className="adm-btn sm danger icon" aria-label="Remove"
-                  onClick={() => { discardIfFresh(a); onChange(value.filter((_, j) => j !== i)); }}>×</button>
+                <button type="button" className="adm-btn sm danger icon" aria-label="Remove" onClick={() => remove(a)}>×</button>
               </div>
             </div>
             <input className="adm-input" placeholder="Caption (optional)" value={a.caption ?? ""}
-              onChange={(e) => onChange(value.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} />
+              onChange={(e) => onChange(value.map((x) => (x === a ? { ...x, caption: e.target.value } : x)))} />
           </div>
         ))}
-        <Drop onFiles={add} accept="image/*" multiple progress={progress} title="Add screenshots" sub="Drop several at once · 10 MB each" />
+        {room > 0 && (
+          <Drop onFiles={add} accept="image/*" multiple progress={progress} title="Add images"
+            sub={`Select, drop or paste several at once · 10 MB each · ${value.length}/${max}`} />
+        )}
       </div>
+      {value.length > 1 && (
+        <div className="adm-row" style={{ justifyContent: "space-between", marginTop: 8 }}>
+          <span className="adm-muted" style={{ fontSize: 12 }}>{value.length} images · drag ⋮⋮ to reorder</span>
+          <button type="button" className="adm-btn sm ghost danger"
+            onClick={() => {
+              if (!window.confirm(`Remove all ${value.length} images from this work?`)) return;
+              value.forEach(discardIfFresh);
+              onChange([]);
+            }}>
+            Remove all
+          </button>
+        </div>
+      )}
     </Field>
   );
 }

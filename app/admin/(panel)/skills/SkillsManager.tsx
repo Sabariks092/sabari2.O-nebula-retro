@@ -4,49 +4,86 @@ import { useState } from "react";
 import {
   deleteCategoryAction,
   deleteSkillAction,
+  moveSkillAction,
   reorderAction,
   saveCategoryAction,
   saveSkillAction,
   setPublishedAction,
 } from "../../actions";
-import { Select, Switch, Text } from "@/components/admin/fields";
+import { Field, Select, Switch, Text } from "@/components/admin/fields";
+import { mergeDrag, useSortable } from "@/components/admin/sortable";
 import { ImageInput, cl, markSaved } from "@/components/admin/upload";
 import { useAction } from "@/components/admin/toast";
+import { skillIcons } from "@/content/skills";
 import type { Skill, SkillCategory } from "@/lib/types";
 
 const LEVELS = ["", "1", "2", "3", "4", "5"] as const;
 const LEVEL_NAMES: Record<string, string> = { "": "—", "1": "1 · Beginner", "2": "2 · Familiar", "3": "3 · Comfortable", "4": "4 · Advanced", "5": "5 · Expert" };
 
+/** Icons shipped in /public/skills, offered as one-click choices in the skill editor. */
+const BUILTIN_ICONS = [...new Set(Object.values(skillIcons))].map((url) => ({
+  url,
+  label: url.split("/").pop()!.replace(/\.svg$/, ""),
+}));
+
+type Run = ReturnType<typeof useAction>[0];
+
 export default function SkillsManager({ categories, skills }: { categories: SkillCategory[]; skills: Skill[] }) {
   const [run, pending] = useAction();
   const [newCat, setNewCat] = useState("");
   const [editing, setEditing] = useState<Skill | null>(null);
+  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "category";
 
-  const swap = (ids: string[], i: number, d: number) => {
-    const j = i + d;
-    if (j < 0 || j >= ids.length) return null;
-    const b = [...ids];
-    [b[i], b[j]] = [b[j], b[i]];
-    return b;
-  };
+  const cats = useSortable(categories, {
+    id: (c) => c.id,
+    disabled: pending,
+    onCommit: async (next) => {
+      const r = await run(() => reorderAction("skill_categories", next.map((c) => c.id)), { success: false });
+      if (!r?.ok) cats.reset();
+    },
+  });
+
+  // one list for every skill, so a skill can be dragged from one category into another
+  const sk = useSortable(skills, {
+    id: (s) => s.id,
+    group: (s) => s.categoryId,
+    setGroup: (s, categoryId) => ({ ...s, categoryId }),
+    disabled: pending,
+    onCommit: async (next, moved, before) => {
+      const ids = next.filter((s) => s.categoryId === moved.categoryId).map((s) => s.id);
+      const r =
+        moved.categoryId !== before.categoryId
+          ? await run(() => moveSkillAction(moved.id, moved.categoryId, ids), { success: `Moved “${moved.name}” to ${catName(moved.categoryId)}` })
+          : await run(() => reorderAction("skills", ids), { success: false });
+      if (!r?.ok) sk.reset();
+    },
+  });
+
+  const moveTo = (s: Skill, categoryId: string) =>
+    categoryId !== s.categoryId &&
+    run(() => moveSkillAction(s.id, categoryId), { success: `Moved “${s.name}” to ${catName(categoryId)}` });
 
   return (
     <div className="adm-stack">
-      {categories.map((c, ci) => (
+      <p className="adm-muted" style={{ margin: 0, fontSize: 13 }}>
+        Drag <b>⋮⋮</b> to reorder categories and skills. Drop a skill into another category to move it, or use its <b>Category</b> menu.
+      </p>
+
+      {cats.list.map((c) => (
         <Category
           key={c.id}
           cat={c}
-          skills={skills.filter((s) => s.categoryId === c.id)}
-          first={ci === 0}
-          last={ci === categories.length - 1}
+          categories={categories}
+          skills={sk.list.filter((s) => s.categoryId === c.id)}
           pending={pending}
-          onMove={(d) => {
-            const ids = swap(categories.map((x) => x.id), ci, d);
-            if (ids) run(() => reorderAction("skill_categories", ids), { success: false });
-          }}
           run={run}
           onEdit={setEditing}
-          swap={swap}
+          onMove={moveTo}
+          cardProps={mergeDrag(cats.rowProps(c), sk.zoneProps(c.id))}
+          gripProps={cats.handleProps(c)}
+          skillRow={sk.rowProps}
+          skillGrip={sk.handleProps}
+          draggingSkill={sk.dragging}
         />
       ))}
 
@@ -68,13 +105,23 @@ export default function SkillsManager({ categories, skills }: { categories: Skil
   );
 }
 
-type Run = ReturnType<typeof useAction>[0];
+type Sortable<T> = ReturnType<typeof useSortable<T>>;
 
 function Category({
-  cat, skills, first, last, pending, onMove, run, onEdit, swap,
+  cat, categories, skills, pending, run, onEdit, onMove, cardProps, gripProps, skillRow, skillGrip, draggingSkill,
 }: {
-  cat: SkillCategory; skills: Skill[]; first: boolean; last: boolean; pending: boolean; onMove: (d: number) => void;
-  run: Run; onEdit: (s: Skill) => void; swap: (ids: string[], i: number, d: number) => string[] | null;
+  cat: SkillCategory;
+  categories: SkillCategory[];
+  skills: Skill[];
+  pending: boolean;
+  run: Run;
+  onEdit: (s: Skill) => void;
+  onMove: (s: Skill, categoryId: string) => unknown;
+  cardProps: ReturnType<Sortable<SkillCategory>["rowProps"]> & ReturnType<Sortable<Skill>["zoneProps"]>;
+  gripProps: ReturnType<Sortable<SkillCategory>["handleProps"]>;
+  skillRow: Sortable<Skill>["rowProps"];
+  skillGrip: Sortable<Skill>["handleProps"];
+  draggingSkill: boolean;
 }) {
   const [name, setName] = useState(cat.name);
   const [draft, setDraft] = useState("");
@@ -90,29 +137,29 @@ function Category({
   };
 
   return (
-    <section className="adm-card">
+    <section className="adm-card" {...cardProps}>
       <div className="adm-card-h">
         <div className="adm-row" style={{ flex: 1, flexWrap: "nowrap" }}>
+          <button {...gripProps} aria-label={`Drag to reorder the “${cat.name}” category`} />
           <input className="adm-input" style={{ maxWidth: 280, fontWeight: 600 }} value={name} onChange={(e) => setName(e.target.value)}
             onBlur={() => name.trim() && name !== cat.name && run(() => saveCategoryAction({ id: cat.id, name }), { success: "Category renamed" })}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), (e.target as HTMLInputElement).blur())} aria-label="Category name" />
           <span className="adm-muted" style={{ fontSize: 12 }}>{skills.length} skill{skills.length === 1 ? "" : "s"}</span>
         </div>
         <div className="adm-actions">
-          <button className="adm-btn ghost icon sm" aria-label="Move category up" disabled={pending || first} onClick={() => onMove(-1)}>↑</button>
-          <button className="adm-btn ghost icon sm" aria-label="Move category down" disabled={pending || last} onClick={() => onMove(1)}>↓</button>
           <button className="adm-btn ghost sm danger" disabled={pending}
             onClick={() => run(() => deleteCategoryAction(cat.id), { confirm: `Delete “${cat.name}” and its ${skills.length} skills?` })}>Delete</button>
         </div>
       </div>
 
-      {skills.length > 0 && (
+      {skills.length > 0 ? (
         <div className="adm-table-wrap">
           <table className="adm-table">
             <thead>
               <tr>
-                <th className="narrow">Order</th>
+                <th className="narrow" />
                 <th>Skill</th>
+                <th>Category</th>
                 <th>Level</th>
                 <th>Years</th>
                 <th className="narrow">Band</th>
@@ -122,14 +169,9 @@ function Category({
               </tr>
             </thead>
             <tbody>
-              {skills.map((s, i) => (
-                <tr key={s.id}>
-                  <td className="narrow">
-                    <button className="adm-btn ghost icon sm" aria-label="Move up" disabled={pending || i === 0}
-                      onClick={() => { const ids = swap(skills.map((x) => x.id), i, -1); if (ids) run(() => reorderAction("skills", ids), { success: false }); }}>↑</button>
-                    <button className="adm-btn ghost icon sm" aria-label="Move down" disabled={pending || i === skills.length - 1}
-                      onClick={() => { const ids = swap(skills.map((x) => x.id), i, 1); if (ids) run(() => reorderAction("skills", ids), { success: false }); }}>↓</button>
-                  </td>
+              {skills.map((s) => (
+                <tr key={s.id} {...skillRow(s)}>
+                  <td className="narrow"><button {...skillGrip(s)} /></td>
                   <td>
                     <span className="adm-row" style={{ gap: 8, flexWrap: "nowrap" }}>
                       {s.icon && (
@@ -138,6 +180,12 @@ function Category({
                       )}
                       <span className="t-title">{s.name}</span>
                     </span>
+                  </td>
+                  <td>
+                    <select className="adm-input adm-move" value={s.categoryId} disabled={pending} aria-label={`Move “${s.name}” to category`}
+                      onChange={(e) => onMove(s, e.target.value)}>
+                      {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
                   </td>
                   <td className="t-sub">{s.level ? LEVEL_NAMES[String(s.level)] : "—"}</td>
                   <td className="t-sub">{s.years ?? "—"}</td>
@@ -162,6 +210,8 @@ function Category({
             </tbody>
           </table>
         </div>
+      ) : (
+        draggingSkill && <div className="adm-drop-empty adm-dragzone">Drop here to move the skill into “{cat.name}”</div>
       )}
 
       <form className="adm-toolbar" style={{ borderBottom: 0, borderTop: skills.length ? "1px solid var(--line)" : 0 }}
@@ -194,7 +244,8 @@ function SkillModal({ skill, categories, onClose, run, pending }: { skill: Skill
         </div>
         <div className="adm-card-b adm-grid c2">
           <Text label="Name" required value={s.name} onChange={(v) => set("name", v)} />
-          <Select label="Category" value={s.categoryId} onChange={(v) => set("categoryId", v)} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
+          <Select label="Category" hint="Changing it moves the skill to the end of that category" value={s.categoryId}
+            onChange={(v) => set("categoryId", v)} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
           <Select label="Proficiency" value={s.level ? String(s.level) : ""} onChange={(v) => set("level", v ? Number(v) : null)}
             options={LEVELS.map((l) => ({ value: l, label: LEVEL_NAMES[l] }))} />
           <Text label="Years of experience" type="number" value={s.years == null ? "" : String(s.years)}
@@ -204,7 +255,23 @@ function SkillModal({ skill, categories, onClose, run, pending }: { skill: Skill
             <Switch label="Show on the planet word ring" checked={s.inRing} onChange={(v) => set("inRing", v)} />
             <Switch label="Published" checked={s.published} onChange={(v) => set("published", v)} />
           </div>
-          <ImageInput kind="skills" label="Icon / logo" hint="Optional, square SVG or PNG" square value={s.icon} onChange={(a) => set("icon", a)} />
+          <div className="adm-stack" style={{ gap: 6 }}>
+            <ImageInput kind="skills" label="Icon / logo" hint="Optional, square SVG or PNG" square value={s.icon} onChange={(a) => set("icon", a)} />
+            {BUILTIN_ICONS.length > 0 && (
+              <Field label="Or use a bundled icon">
+                <div className="adm-icon-picks">
+                  {BUILTIN_ICONS.map((i) => (
+                    <button key={i.url} type="button" className={`adm-btn sm ${s.icon?.url === i.url ? "primary" : "ghost"}`}
+                      onClick={() => set("icon", { url: i.url, publicId: "", resourceType: "image", format: "svg" })}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={i.url} alt="" />
+                      {i.label}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+            )}
+          </div>
         </div>
         <div className="adm-pager" style={{ justifyContent: "flex-end" }}>
           <button type="button" className="adm-btn ghost" onClick={onClose}>Cancel</button>

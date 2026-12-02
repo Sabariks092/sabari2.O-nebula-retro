@@ -286,3 +286,19 @@
     animation: none;
   }
 }
+
+.orgLogo {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: -5px;
+  object-fit: contain;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.9);
+}
+:global(html[data-theme="retro"]) .orgLogo {
+  border: 2px solid var(--border);
+  border-radius: 0;
+  background: #fff;
+}

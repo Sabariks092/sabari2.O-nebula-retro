@@ -28,13 +28,12 @@ I pick tools based on what the project needs. These are the ones I reach for.
 
 | Area | Tools |
 | --- | --- |
-| Frontend | React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Bootstrap |
-| State management | Redux Toolkit, Zustand |
+| Frontend | React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Bootstrap, Redux Toolkit, Zustand |
 | Mobile | React Native, Expo |
 | Backend | Node.js, Express, REST APIs, Socket.IO, MERN stack |
 | Databases | MongoDB, PostgreSQL, SQLite, Firebase |
 | Auth and integrations | JWT, OAuth, role-based access control, webhooks, payment integrations |
-| Desktop and tooling | Electron, Node.js command-line tools, Google Apps Script |
+| Desktop and tooling | Electron, Node.js command-line tools, npm, Google Apps Script |
 | Delivery | Git, GitHub, CI/CD, deployment, server management |
 | Design | Figma |
 
@@ -164,7 +163,7 @@ Maybe it's a role on your team, a website for your business or an idea you haven
 | Name (required) | Your name | What should I call you? |
 | Email (required) | Email | Where can I reply? |
 | Phone (optional) | Phone or WhatsApp | If you'd rather talk |
-| Type | What's this about? | Job opportunity, website, mobile app, something else |
+| Type | What's this about? | Job Opportunity, Freelance Work, Collaborations, Others |
 | Message (required) | Message | Tell me a little about what you need |
 
 **Button:** Send message

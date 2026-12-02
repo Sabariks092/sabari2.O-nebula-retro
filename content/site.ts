@@ -63,7 +63,7 @@ export const contact = {
     phone: { label: "Phone or WhatsApp", placeholder: "If you'd rather talk" },
     type: {
       label: "What's this about?",
-      options: ["Job opportunity", "Website", "Mobile app", "Something else"],
+      options: ["Job Opportunity", "Freelance Work", "Collaborations", "Others"],
     },
     message: { label: "Message", placeholder: "Tell me a little about what you need" },
   },

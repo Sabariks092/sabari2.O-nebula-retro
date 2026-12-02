@@ -13,7 +13,7 @@ if (!url) {
 
 // pull the SQL out of lib/schema.ts so there's one source of truth
 const src = readFileSync(new URL("../lib/schema.ts", import.meta.url), "utf8");
-const statements = [...src.matchAll(/`([\s\S]*?)`/g)].map((m) => m[1].trim()).filter((s) => /^(CREATE|ALTER)/i.test(s));
+const statements = [...src.matchAll(/`([\s\S]*?)`/g)].map((m) => m[1].trim()).filter((s) => /^(CREATE|ALTER|DO)/i.test(s));
 
 const sql = neon(url);
 for (const s of statements) {

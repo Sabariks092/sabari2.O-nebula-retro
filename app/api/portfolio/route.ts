@@ -22,6 +22,7 @@ function resolveProjectAssets(project: ViewProject, origin: string): ViewProject
   return {
     ...project,
     image: toAbsoluteUrl(project.image, origin),
+    companyLogo: toAbsoluteUrl(project.companyLogo, origin),
     screenshots: project.screenshots.map((s) => ({
       ...s,
       url: toAbsoluteUrl(s.url, origin) ?? s.url,
@@ -65,6 +66,10 @@ function resolveAssets(data: PortfolioView, origin: string): PortfolioView {
       ...job,
       logo: toAbsoluteUrl(job.logo, origin),
     })),
+    education: {
+      featured: data.education.featured.map((e) => ({ ...e, logo: toAbsoluteUrl(e.logo, origin) })),
+      rest: data.education.rest.map((e) => ({ ...e, logo: toAbsoluteUrl(e.logo, origin) })),
+    },
   };
 }
 

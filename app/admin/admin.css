@@ -1146,3 +1146,90 @@ a.adm-stat:hover {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+/* ---------- drag to reorder ---------- */
+.adm-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -2px;
+  cursor: grab;
+  touch-action: none;
+}
+.adm-grip::before {
+  content: "⋮⋮";
+}
+.adm-grip:hover,
+.adm-grip:focus-visible {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.adm-grip:active {
+  cursor: grabbing;
+}
+.adm-grip:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+[data-dragging] {
+  opacity: 0.4;
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+}
+.adm-dragzone {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+}
+.adm-group-row td {
+  padding: 8px 14px;
+  background: var(--bg);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.adm-group-row td b {
+  color: var(--dim);
+  font-weight: 600;
+}
+.adm-move {
+  max-width: 150px;
+  height: 28px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+}
+.adm-drop-empty {
+  padding: 14px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+}
+.adm-icon-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.adm-icon-picks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-icon-picks img {
+  width: 16px;
+  height: 16px;
+}
+.adm-gallery .item .adm-grip {
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}

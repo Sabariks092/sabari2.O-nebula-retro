@@ -51,6 +51,9 @@ export type Link = z.infer<typeof linkSchema>;
 
 /* ---------------- profile ---------------- */
 
+/** Default "What's this about?" options on the enquiry form (editable in Profile → Contact form). */
+export const ENQUIRY_TOPICS = ["Job Opportunity", "Freelance Work", "Collaborations", "Others"] as const;
+
 export const FORM_LABELS = {
   nameLabel: "Your name",
   namePlaceholder: "What should I call you?",
@@ -145,7 +148,7 @@ export const profileSchema = z.object({
       kicker: str(80).default("Enquiry"),
       heading: str(200).default("Have something in mind? *Let's talk.*"),
       intro: str(1500).default(""),
-      topics: strList(12, 60).default(["Job opportunity", "Something else"]),
+      topics: strList(12, 60).default([...ENQUIRY_TOPICS]),
       button: str(60).default("Send message"),
       sent: str(300).default("Thanks, your message is in."),
       failed: str(300).default("That didn't go through. Please try again."),
@@ -156,7 +159,7 @@ export const profileSchema = z.object({
       kicker: "Enquiry",
       heading: "Have something in mind? *Let's talk.*",
       intro: "",
-      topics: ["Job opportunity", "Something else"],
+      topics: [...ENQUIRY_TOPICS],
       button: "Send message",
       sent: "Thanks, your message is in.",
       failed: "That didn't go through. Please try again.",
@@ -189,6 +192,8 @@ export const workSchema = z
     kind: z.enum(WORK_KINDS).default("personal"),
     company: optStr(160),
     companyUrl: url,
+    /** logo of the company / client, shown beside its name on the site */
+    companyLogo: assetSchema.nullish(),
     role: optStr(120),
     status: optStr(120),
     summary: str(1500).default(""),
@@ -275,6 +280,7 @@ export const educationSchema = z.object({
   current: z.boolean().default(false),
   score: optStr(60),
   description: str(2000).default(""),
+  logo: assetSchema.nullish(),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
 });

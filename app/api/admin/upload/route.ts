@@ -5,9 +5,9 @@ import { cloudinaryConfig, sign } from "@/lib/cloudinary";
 /**
  * Signs a direct browser -> Cloudinary upload. The file never passes through this server;
  * the browser posts it to Cloudinary with these parameters.
- * Body: { kind: "works" | "experience" | "skills" | "profile" | "resume" }
+ * Body: { kind: "works" | "experience" | "education" | "skills" | "profile" | "resume" }
  */
-const KINDS = ["works", "experience", "skills", "profile", "resume"] as const;
+const KINDS = ["works", "experience", "education", "skills", "profile", "resume"] as const;
 
 export async function POST(req: Request) {
   if (!(await getSession())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -51,6 +51,10 @@ export default function ExperienceForm({ item, skillHints }: { item: Experience 
               <Text label="Company" required value={e.company} onChange={(v) => set("company", v)} error={err("company")} />
               <Text label="Company website" value={e.companyUrl} placeholder="https://…" onChange={(v) => set("companyUrl", v || null)} error={err("companyUrl")} />
               <Text label="Location" value={e.location} placeholder="City, State" onChange={(v) => set("location", v || null)} />
+              <div className="full">
+                <ImageInput kind="experience" label="Company logo" hint="Optional. Square PNG / SVG works best; shown beside the company name on the site." square
+                  value={e.logo} onChange={(a) => set("logo", a)} />
+              </div>
               <Combo label="Employment type" value={e.employmentType} options={[...EMPLOYMENT_TYPES]} onChange={(v) => set("employmentType", v || null)} />
               <Combo label="Work mode" value={e.workMode} options={[...WORK_MODES]} onChange={(v) => set("workMode", v || null)} />
               <Month label="Start" required value={e.startDate} onChange={(v) => set("startDate", v)} error={err("startDate")} />
@@ -74,7 +78,6 @@ export default function ExperienceForm({ item, skillHints }: { item: Experience 
             <div className="adm-card-h"><h2>Display</h2></div>
             <div className="adm-card-b adm-stack">
               <Switch label="Published" checked={e.published} onChange={(v) => set("published", v)} />
-              <ImageInput kind="experience" label="Company logo" hint="Optional, square" square value={e.logo} onChange={(a) => set("logo", a)} />
             </div>
           </section>
           {e.id && (

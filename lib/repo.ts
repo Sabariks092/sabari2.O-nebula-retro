@@ -1,6 +1,7 @@
 import "server-only";
 import { json, q } from "./db";
-import { SCHEMA } from "./schema";
+import { MIGRATIONS, SCHEMA } from "./schema";
+import { WORK_DETAILS, WORK_DETAILS_MIGRATION } from "./work-details";
 import {
   profileSchema,
   type Asset,
@@ -33,13 +34,51 @@ export async function initSchema() {
   for (const stmt of SCHEMA) await q(stmt);
 }
 
+/** One-time fill of work descriptions, highlights and skills from lib/work-details.ts. */
+async function applyWorkDetails() {
+  const done = await q(`SELECT 1 FROM schema_migrations WHERE id = $1`, [WORK_DETAILS_MIGRATION]);
+  if (done.length) return;
+  const rows = await q<Row>(`SELECT id, slug, summary, description, highlights, skills FROM works WHERE slug = ANY($1)`, [
+    Object.keys(WORK_DETAILS),
+  ]);
+  for (const r of rows) {
+    const d = WORK_DETAILS[r.slug];
+    const description = d.description && (!r.description?.trim() || r.description.trim() === r.summary?.trim()) ? d.description : r.description;
+    const highlights: string[] = r.highlights?.length ? r.highlights : (d.highlights ?? []);
+    let skills: string[] = r.skills ?? [];
+    if (d.skills) {
+      if (d.replaceSkills) skills = d.skills;
+      else for (const s of d.skills) if (!skills.some((x) => x.toLowerCase() === s.toLowerCase())) skills = [...skills, s];
+    }
+    await q(`UPDATE works SET description = $2, highlights = $3::jsonb, skills = $4::jsonb, updated_at = now() WHERE id = $1`, [
+      r.id, description, json(highlights), json(skills),
+    ]);
+  }
+  await q(`INSERT INTO schema_migrations (id) VALUES ($1) ON CONFLICT DO NOTHING`, [WORK_DETAILS_MIGRATION]);
+}
+
 export async function schemaReady(): Promise<boolean> {
   const r = await q<{ n: number }>(
     `SELECT count(*)::int AS n FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = ANY($1)`,
     [["profile", "works", "experiences", "skill_categories", "skills", "education", "enquiries"]],
   );
-  return r[0]?.n === 7;
+  const ready = r[0]?.n === 7;
+  if (ready) await migrate();
+  return ready;
+}
+
+/** Applies MIGRATIONS once per server instance (retried on the next call if it fails). */
+let migrated: Promise<void> | null = null;
+export function migrate() {
+  migrated ??= (async () => {
+    for (const stmt of MIGRATIONS) await q(stmt);
+    await applyWorkDetails();
+  })().catch((err) => {
+    migrated = null;
+    throw err;
+  });
+  return migrated;
 }
 
 export async function counts() {
@@ -108,6 +147,7 @@ const toWork = (r: Row): Work => ({
   kind: r.kind,
   company: r.company,
   companyUrl: r.company_url,
+  companyLogo: r.company_logo ?? null,
   role: r.role,
   status: r.status,
   summary: r.summary,
@@ -147,13 +187,14 @@ export async function upsertWork(w: Omit<Work, "id" | "sortOrder" | "updatedAt">
     w.slug, w.title, w.category, w.kind, w.company, w.companyUrl, w.role, w.status, w.summary, w.description,
     json(w.highlights), json(w.skills), w.startDate, w.ongoing ? null : w.endDate, w.ongoing, w.githubUrl, w.liveUrl,
     json(w.links), json(w.cover ?? null), json(w.screenshots), w.accent, w.placement, w.published,
+    json(w.companyLogo ?? null),
   ];
   if (w.id) {
     const [r] = await q<Row>(
       `UPDATE works SET slug=$2, title=$3, category=$4, kind=$5, company=$6, company_url=$7, role=$8, status=$9,
          summary=$10, description=$11, highlights=$12::jsonb, skills=$13::jsonb, start_date=$14, end_date=$15,
          ongoing=$16, github_url=$17, live_url=$18, links=$19::jsonb, cover=$20::jsonb, screenshots=$21::jsonb,
-         accent=$22, placement=$23, published=$24, updated_at=now()
+         accent=$22, placement=$23, published=$24, company_logo=$25::jsonb, updated_at=now()
        WHERE id = $1 RETURNING id`,
       [w.id, ...vals],
     );
@@ -164,17 +205,30 @@ export async function upsertWork(w: Omit<Work, "id" | "sortOrder" | "updatedAt">
   const [r] = await q<Row>(
     `INSERT INTO works (slug, title, category, kind, company, company_url, role, status, summary, description,
        highlights, skills, start_date, end_date, ongoing, github_url, live_url, links, cover, screenshots,
-       accent, placement, published, sort_order)
+       accent, placement, published, company_logo, sort_order)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,
-       $20::jsonb,$21,$22,$23,$24) RETURNING id`,
+       $20::jsonb,$21,$22,$23,$24::jsonb,$25) RETURNING id`,
     [...vals, order],
   );
   return r.id as string;
 }
 
+/** Moves a work to another category and/or placement (appended to the end of a new placement). */
+export async function moveWork(id: string, to: { category?: string; placement?: "featured" | "archive" }) {
+  const [cur] = await q<Row>(`SELECT placement FROM works WHERE id = $1`, [id]);
+  if (!cur) throw new Error("Work not found");
+  const placement = to.placement ?? cur.placement;
+  const order = placement !== cur.placement ? await nextOrder("works", "WHERE placement = $1", [placement]) : null;
+  await q(
+    `UPDATE works SET category = coalesce($2, category), placement = $3, sort_order = coalesce($4, sort_order),
+       updated_at = now() WHERE id = $1`,
+    [id, to.category ?? null, placement, order],
+  );
+}
+
 export async function deleteWork(id: string) {
-  const [r] = await q<Row>(`DELETE FROM works WHERE id = $1 RETURNING cover, screenshots`, [id]);
-  return r ? ([r.cover, ...(r.screenshots ?? [])].filter(Boolean) as Asset[]) : [];
+  const [r] = await q<Row>(`DELETE FROM works WHERE id = $1 RETURNING cover, screenshots, company_logo`, [id]);
+  return r ? ([r.cover, r.company_logo, ...(r.screenshots ?? [])].filter(Boolean) as Asset[]) : [];
 }
 
 export async function slugTaken(slug: string, exceptId?: string | null) {
@@ -313,6 +367,19 @@ export async function upsertSkill(s: Omit<Skill, "id" | "sortOrder"> & { id?: st
   return r.id as string;
 }
 
+/** Moves a skill to another category: to the end, or into the given order of that category's ids. */
+export async function moveSkill(id: string, categoryId: string, order?: string[]) {
+  const [c] = await q(`SELECT 1 FROM skill_categories WHERE id = $1`, [categoryId]);
+  if (!c) throw new Error("Category not found");
+  if (order?.length) {
+    await q(`UPDATE skills SET category_id = $2 WHERE id = $1`, [id, categoryId]);
+    await reorder("skills", order);
+  } else {
+    const n = await nextOrder("skills", "WHERE category_id = $1", [categoryId]);
+    await q(`UPDATE skills SET category_id = $2, sort_order = $3 WHERE id = $1`, [id, categoryId, n]);
+  }
+}
+
 export async function deleteSkill(id: string) {
   const [r] = await q<Row>(`DELETE FROM skills WHERE id = $1 RETURNING icon`, [id]);
   return r?.icon ? [r.icon as Asset] : [];
@@ -330,6 +397,7 @@ const toEdu = (r: Row): Education => ({
   current: r.current,
   score: r.score,
   description: r.description,
+  logo: r.logo ?? null,
   featured: r.featured,
   published: r.published,
   sortOrder: r.sort_order,
@@ -350,12 +418,12 @@ export async function getEducation(id: string) {
 export async function upsertEducation(e: Omit<Education, "id" | "sortOrder"> & { id?: string | null }) {
   const vals = [
     e.title, e.institution, e.location, e.startDate, e.current ? null : e.endDate, e.current, e.score, e.description,
-    e.featured, e.published,
+    e.featured, e.published, json(e.logo ?? null),
   ];
   if (e.id) {
     await q(
       `UPDATE education SET title=$2, institution=$3, location=$4, start_date=$5, end_date=$6, current=$7, score=$8,
-         description=$9, featured=$10, published=$11, updated_at=now() WHERE id=$1`,
+         description=$9, featured=$10, published=$11, logo=$12::jsonb, updated_at=now() WHERE id=$1`,
       [e.id, ...vals],
     );
     return e.id;
@@ -363,14 +431,15 @@ export async function upsertEducation(e: Omit<Education, "id" | "sortOrder"> & {
   const order = await nextOrder("education");
   const [r] = await q<Row>(
     `INSERT INTO education (title, institution, location, start_date, end_date, current, score, description, featured,
-       published, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+       published, logo, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12) RETURNING id`,
     [...vals, order],
   );
   return r.id as string;
 }
 
 export async function deleteEducation(id: string) {
-  await q(`DELETE FROM education WHERE id = $1`, [id]);
+  const [r] = await q<Row>(`DELETE FROM education WHERE id = $1 RETURNING logo`, [id]);
+  return r?.logo ? [r.logo as Asset] : [];
 }
 
 /* ---------------- enquiries ---------------- */

@@ -1,5 +1,5 @@
 import { about, contact, hero, site } from "@/content/site";
-import { marquee, skills, skillsIntro } from "@/content/skills";
+import { marquee, skillIcons, skills, skillsIntro } from "@/content/skills";
 import { archive, projects, ringWords, workIntro } from "@/content/projects";
 import { education, experienceIntro, jobs, recognition } from "@/content/experience";
 import { profileSchema, workSchema, type Education, type Experience, type Profile, type Skill, type Work } from "./types";
@@ -171,7 +171,9 @@ export function buildSeed(): Seed {
       name: t,
       level: null,
       years: null,
-      icon: null,
+      icon: skillIcons[t.toLowerCase()]
+        ? { url: skillIcons[t.toLowerCase()], publicId: "", resourceType: "image" as const, format: "svg" }
+        : null,
       inMarquee: marqueeSet.has(t.toLowerCase()),
       inRing: ringSet.has(t.toLowerCase()),
       published: true,
@@ -190,6 +192,7 @@ export function buildSeed(): Seed {
       current: dp.current,
       score: deg.score,
       description: deg.text,
+      logo: null,
       featured: true,
       published: true,
     },
@@ -204,6 +207,7 @@ export function buildSeed(): Seed {
         current: p.current,
         score: s.score,
         description: "",
+        logo: null,
         featured: false,
         published: true,
       };

@@ -23,7 +23,10 @@ export default function Education({ head, education }: { head: SectionHead; educ
                 {d.score && <b>{d.score}</b>}
               </p>
               <h3 className={styles.title}>{d.title}</h3>
-              <p className={styles.school}>{d.institution}</p>
+              <p className={styles.school}>
+                <Logo src={d.logo} />
+                {d.institution}
+              </p>
               {d.text && <p className={styles.text}>{d.text}</p>}
             </article>
           ))}
@@ -36,7 +39,10 @@ export default function Education({ head, education }: { head: SectionHead; educ
                   {s.score && <b>{s.score}</b>}
                 </p>
                 <h3 className={styles.course}>{s.title}</h3>
-                <p className={styles.school}>{s.institution}</p>
+                <p className={styles.school}>
+                  <Logo src={s.logo} />
+                  {s.institution}
+                </p>
                 {s.text && <p className={styles.text}>{s.text}</p>}
               </li>
             ))}
@@ -45,4 +51,10 @@ export default function Education({ head, education }: { head: SectionHead; educ
       </div>
     </section>
   );
+}
+
+function Logo({ src }: { src?: string | null }) {
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={styles.logo} src={src.replace("/image/upload/", "/image/upload/c_fit,w_64,h_64,q_auto,f_auto/")} alt="" loading="lazy" />;
 }

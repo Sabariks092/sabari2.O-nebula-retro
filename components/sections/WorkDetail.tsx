@@ -84,6 +84,10 @@ export default function WorkDetail({
             </h2>
             {(p.company || p.role) && (
               <p className={styles.org}>
+                {p.companyLogo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={styles.orgLogo} src={p.companyLogo.replace("/image/upload/", "/image/upload/c_fit,w_64,h_64,q_auto,f_auto/")} alt="" loading="lazy" />
+                )}
                 {p.role}
                 {p.role && p.company && " · "}
                 {p.company &&

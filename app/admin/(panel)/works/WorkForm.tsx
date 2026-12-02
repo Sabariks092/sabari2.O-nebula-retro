@@ -18,6 +18,7 @@ const blank: Draft = {
   kind: "personal",
   company: null,
   companyUrl: null,
+  companyLogo: null,
   role: null,
   status: null,
   summary: "",
@@ -65,7 +66,7 @@ export default function WorkForm({
     if (!r) return;
     if (!r.ok) return setFields(r.fields ?? { _: r.error });
     setFields({});
-    markSaved([w.cover, ...w.screenshots]);
+    markSaved([w.cover, w.companyLogo, ...w.screenshots]);
     const id = r.data as string;
     const next = { ...w, id };
     setSaved(next);
@@ -95,6 +96,11 @@ export default function WorkForm({
                     value={w.company} options={hints.companies} onChange={(v) => set("company", v || null)} error={err("company")} />
                   <Text label={w.kind === "freelance" ? "Client website" : "Company website"} value={w.companyUrl} placeholder="https://…"
                     onChange={(v) => set("companyUrl", v || null)} error={err("companyUrl")} />
+                  <div className="full">
+                    <ImageInput kind="works" square label={w.kind === "freelance" ? "Client logo" : "Company logo"}
+                      hint="Optional. Shown beside the company name on the site. If empty, the logo from a matching Experience entry is used."
+                      value={w.companyLogo} onChange={(a) => set("companyLogo", a)} />
+                  </div>
                 </>
               )}
               <Text label="Your role" hint="e.g. Lead developer, Backend, Solo" value={w.role} onChange={(v) => set("role", v || null)} />
@@ -132,11 +138,11 @@ export default function WorkForm({
           </section>
 
           <section className="adm-card">
-            <div className="adm-card-h"><h2>Screenshots</h2><p>Stored in Cloudinary</p></div>
+            <div className="adm-card-h"><h2>Images</h2><p>{w.screenshots.length}/30 · stored in Cloudinary</p></div>
             <div className="adm-card-b adm-stack">
               <GalleryInput kind="works" value={w.screenshots} onChange={(v) => set("screenshots", v)} coverUrl={w.cover?.url}
                 onMakeCover={(a) => set("cover", { ...a, caption: null })}
-                hint="Drag to add several. Featured works show up to five thumbnails in the Work panel." />
+                hint="Upload several images at once (select, drop or paste). Drag ⋮⋮ to reorder; “Cover” makes one the 3D card image. All images appear in the work’s Details gallery; featured works also show up to five thumbnails in the Work panel." />
             </div>
           </section>
         </div>

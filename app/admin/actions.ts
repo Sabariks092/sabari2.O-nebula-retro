@@ -22,6 +22,7 @@ import { PORTFOLIO_TAG } from "@/lib/portfolio";
 import { buildSeed } from "@/lib/seed";
 import {
   ENQUIRY_STATUSES,
+  WORK_PLACEMENTS,
   educationSchema,
   experienceSchema,
   profileSchema,
@@ -178,9 +179,25 @@ export async function saveWorkAction(input: unknown) {
     if (w.endDate && w.startDate && w.endDate < w.startDate && !w.ongoing) throw new UserError("End date is before the start date.");
     const prev = w.id ? await repo.getWork(w.id) : null;
     const id = await repo.upsertWork(w);
-    if (prev) await destroyAssets(removedAssets([prev.cover, ...prev.screenshots], [w.cover, ...w.screenshots]));
+    if (prev) {
+      await destroyAssets(
+        removedAssets([prev.cover, prev.companyLogo, ...prev.screenshots], [w.cover, w.companyLogo, ...w.screenshots]),
+      );
+    }
     return id;
   }, { message: "Work saved." });
+}
+
+/** Moves a work to another category and/or placement; `order` (ids of that placement) saves a drag position too. */
+export async function moveWorkAction(id: string, to: { category?: string; placement?: string }, order?: string[]) {
+  return run(async () => {
+    const workId = uuid.parse(id);
+    await repo.moveWork(workId, {
+      category: to.category == null ? undefined : z.string().trim().max(80).parse(to.category),
+      placement: to.placement == null ? undefined : z.enum(WORK_PLACEMENTS).parse(to.placement),
+    });
+    if (order?.length) await repo.reorder("works", z.array(uuid).max(500).parse(order));
+  }, { message: "Work moved." });
 }
 
 export async function deleteWorkAction(id: string) {
@@ -194,7 +211,7 @@ export async function duplicateWorkAction(id: string) {
     let slug = `${w.slug}-copy`;
     for (let n = 2; await repo.slugTaken(slug); n++) slug = `${w.slug}-copy-${n}`;
     // the copy doesn't share uploaded files (deleting one would break the other)
-    return repo.upsertWork({ ...w, id: null, slug, title: `${w.title} (copy)`, published: false, cover: null, screenshots: [] });
+    return repo.upsertWork({ ...w, id: null, slug, title: `${w.title} (copy)`, published: false, cover: null, companyLogo: null, screenshots: [] });
   }, { message: "Work duplicated as a hidden draft." });
 }
 
@@ -231,9 +248,19 @@ export async function saveSkillAction(input: unknown) {
     const s = skillSchema.parse(input);
     const prev = s.id ? await repo.getSkill(s.id) : null;
     const id = await repo.upsertSkill(s);
+    // a new category: append it there instead of keeping its position number from the old one
+    if (prev && prev.categoryId !== s.categoryId) await repo.moveSkill(id, s.categoryId);
     if (prev) await destroyAssets(removedAssets([prev.icon], [s.icon]));
     return id;
   }, { message: "Skill saved." });
+}
+
+/** Moves a skill to another category; `order` (that category's ids) keeps the dropped position. */
+export async function moveSkillAction(id: string, categoryId: string, order?: string[]) {
+  return run(
+    () => repo.moveSkill(uuid.parse(id), uuid.parse(categoryId), order ? z.array(uuid).max(500).parse(order) : undefined),
+    { message: "Skill moved." },
+  );
 }
 
 export async function deleteSkillAction(id: string) {
@@ -246,12 +273,15 @@ export async function saveEducationAction(input: unknown) {
   return run(async () => {
     const e = educationSchema.parse(input);
     if (e.endDate && e.startDate && e.endDate < e.startDate && !e.current) throw new UserError("End date is before the start date.");
-    return repo.upsertEducation(e);
+    const prev = e.id ? await repo.getEducation(e.id) : null;
+    const id = await repo.upsertEducation(e);
+    if (prev) await destroyAssets(removedAssets([prev.logo], [e.logo]));
+    return id;
   }, { message: "Education saved." });
 }
 
 export async function deleteEducationAction(id: string) {
-  return run(() => repo.deleteEducation(uuid.parse(id)), { message: "Education deleted." });
+  return run(async () => destroyAssets(await repo.deleteEducation(uuid.parse(id))), { message: "Education deleted." });
 }
 
 /* ---------------- enquiries ---------------- */

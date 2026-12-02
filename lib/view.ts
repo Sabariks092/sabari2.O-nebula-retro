@@ -12,6 +12,8 @@ export interface ViewProject {
   kind: string;
   company?: string | null;
   companyUrl?: string | null;
+  /** company / client logo (falls back to the logo of an Experience entry with the same company) */
+  companyLogo?: string | null;
   role?: string | null;
   period?: string | null;
   status?: string | null;
@@ -63,6 +65,7 @@ export interface ViewEducation {
   institution: string;
   period: string;
   score?: string | null;
+  logo?: string | null;
   text: string;
 }
 

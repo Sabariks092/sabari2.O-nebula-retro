@@ -142,6 +142,10 @@ export default function WorkSection({ head, projects }: { head: SectionHead; pro
                 <p className={styles.org}>
                   {p.company && (
                     <>
+                      {p.companyLogo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className={styles.orgLogo} src={p.companyLogo.replace("/image/upload/", "/image/upload/c_fit,w_64,h_64,q_auto,f_auto/")} alt="" loading="lazy" />
+                      )}
                       {p.kind === "freelance" ? "Freelance for " : "At "}
                       {p.companyUrl ? (
                         <a href={p.companyUrl} target="_blank" rel="noopener noreferrer">

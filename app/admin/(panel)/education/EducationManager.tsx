@@ -3,26 +3,29 @@
 import { useState } from "react";
 import { deleteEducationAction, reorderAction, saveEducationAction, setPublishedAction } from "../../actions";
 import { Area, Month, Switch, Text } from "@/components/admin/fields";
+import { useSortable } from "@/components/admin/sortable";
 import { useAction } from "@/components/admin/toast";
+import { ImageInput, cl, markSaved } from "@/components/admin/upload";
 import type { Education } from "@/lib/types";
 import { fmtPeriod } from "@/lib/view";
 
 type Draft = Omit<Education, "id" | "sortOrder"> & { id: string | null };
 const blank: Draft = {
   id: null, title: "", institution: "", location: null, startDate: null, endDate: null, current: false,
-  score: null, description: "", featured: false, published: true,
+  score: null, description: "", logo: null, featured: false, published: true,
 };
 
 export default function EducationManager({ items }: { items: Education[] }) {
   const [run, pending] = useAction();
   const [editing, setEditing] = useState<Draft | null>(null);
-  const move = (i: number, d: number) => {
-    const ids = items.map((x) => x.id);
-    const j = i + d;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    run(() => reorderAction("education", ids), { success: false });
-  };
+  const sorter = useSortable(items, {
+    id: (x) => x.id,
+    disabled: pending,
+    onCommit: async (next) => {
+      const r = await run(() => reorderAction("education", next.map((x) => x.id)), { success: false });
+      if (!r?.ok) sorter.reset();
+    },
+  });
 
   return (
     <>
@@ -39,7 +42,7 @@ export default function EducationManager({ items }: { items: Education[] }) {
           <table className="adm-table">
             <thead>
               <tr>
-                <th className="narrow">Order</th>
+                <th className="narrow" />
                 <th>Course / degree</th>
                 <th>Period</th>
                 <th>Score</th>
@@ -48,17 +51,24 @@ export default function EducationManager({ items }: { items: Education[] }) {
               </tr>
             </thead>
             <tbody>
-              {items.map((e, i) => (
-                <tr key={e.id}>
+              {sorter.list.map((e) => (
+                <tr key={e.id} {...sorter.rowProps(e)}>
                   <td className="narrow">
-                    <button className="adm-btn ghost icon sm" aria-label="Move up" disabled={pending || i === 0} onClick={() => move(i, -1)}>↑</button>
-                    <button className="adm-btn ghost icon sm" aria-label="Move down" disabled={pending || i === items.length - 1} onClick={() => move(i, 1)}>↓</button>
+                    <button {...sorter.handleProps(e)} />
                   </td>
                   <td>
-                    <div className="t-title">
-                      {e.title} {e.featured && <span className="adm-badge accent" style={{ marginLeft: 6 }}>highlighted</span>}
-                    </div>
-                    <div className="t-sub">{e.institution}{e.location ? `, ${e.location}` : ""}</div>
+                    <span className="adm-row" style={{ flexWrap: "nowrap" }}>
+                      {e.logo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={cl(e.logo.url, "c_fit,w_72,h_72,q_auto,f_auto")} alt="" width={36} height={36} style={{ borderRadius: 8, flex: "none", objectFit: "contain" }} />
+                      )}
+                      <span>
+                        <span className="t-title" style={{ display: "block" }}>
+                          {e.title} {e.featured && <span className="adm-badge accent" style={{ marginLeft: 6 }}>highlighted</span>}
+                        </span>
+                        <span className="t-sub">{e.institution}{e.location ? `, ${e.location}` : ""}</span>
+                      </span>
+                    </span>
                   </td>
                   <td className="t-sub">{fmtPeriod(e.startDate, e.endDate, e.current, true) || "—"}</td>
                   <td className="t-sub">{e.score || "—"}</td>
@@ -98,7 +108,10 @@ function EducationModal({ initial, onClose, run, pending }: { initial: Draft; on
         onSubmit={async (ev) => {
           ev.preventDefault();
           const r = await run(() => saveEducationAction(e));
-          if (r?.ok) onClose();
+          if (r?.ok) {
+            markSaved([e.logo]);
+            onClose();
+          }
           else if (r) setFields(r.fields ?? { _: r.error });
         }}
       >
@@ -110,6 +123,10 @@ function EducationModal({ initial, onClose, run, pending }: { initial: Draft; on
           <Text className="full" label="Course / degree" required value={e.title} onChange={(v) => set("title", v)} error={fields.title} />
           <Text label="Institution" required value={e.institution} onChange={(v) => set("institution", v)} error={fields.institution} />
           <Text label="Location" value={e.location} onChange={(v) => set("location", v || null)} />
+          <div className="full">
+            <ImageInput kind="education" label="Institution logo" hint="Optional. Square PNG / SVG works best; shown beside the institution on the site." square
+              value={e.logo} onChange={(a) => set("logo", a)} />
+          </div>
           <Month label="Start" value={e.startDate} onChange={(v) => set("startDate", v)} />
           <Month label="End" value={e.current ? null : e.endDate} disabled={e.current} onChange={(v) => set("endDate", v)} />
           <Text label="Score / grade" placeholder="CGPA 8.2 · 86%" value={e.score} onChange={(v) => set("score", v || null)} />

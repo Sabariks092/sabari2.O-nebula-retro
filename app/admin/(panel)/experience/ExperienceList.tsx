@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { deleteExperienceAction, reorderAction, setPublishedAction } from "../../actions";
+import { useSortable } from "@/components/admin/sortable";
 import { useAction } from "@/components/admin/toast";
 import { cl } from "@/components/admin/upload";
 import type { Experience } from "@/lib/types";
@@ -9,13 +10,14 @@ import { fmtPeriod } from "@/lib/view";
 
 export default function ExperienceList({ items }: { items: Experience[] }) {
   const [run, pending] = useAction();
-  const move = (i: number, d: number) => {
-    const ids = items.map((x) => x.id);
-    const j = i + d;
-    if (j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    run(() => reorderAction("experiences", ids), { success: false });
-  };
+  const sorter = useSortable(items, {
+    id: (x) => x.id,
+    disabled: pending,
+    onCommit: async (next) => {
+      const r = await run(() => reorderAction("experiences", next.map((x) => x.id)), { success: false });
+      if (!r?.ok) sorter.reset();
+    },
+  });
   if (!items.length)
     return (
       <section className="adm-card">
@@ -30,7 +32,7 @@ export default function ExperienceList({ items }: { items: Experience[] }) {
       <table className="adm-table">
         <thead>
           <tr>
-            <th className="narrow">Order</th>
+            <th className="narrow" />
             <th>Role</th>
             <th>Period</th>
             <th>Type</th>
@@ -39,11 +41,10 @@ export default function ExperienceList({ items }: { items: Experience[] }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((e, i) => (
-            <tr key={e.id}>
+          {sorter.list.map((e) => (
+            <tr key={e.id} {...sorter.rowProps(e)}>
               <td className="narrow">
-                <button className="adm-btn ghost icon sm" aria-label="Move up" disabled={pending || i === 0} onClick={() => move(i, -1)}>↑</button>
-                <button className="adm-btn ghost icon sm" aria-label="Move down" disabled={pending || i === items.length - 1} onClick={() => move(i, 1)}>↓</button>
+                <button {...sorter.handleProps(e)} />
               </td>
               <td>
                 <Link href={`/admin/experience/${e.id}`} className="adm-row" style={{ flexWrap: "nowrap" }}>

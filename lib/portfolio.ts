@@ -26,11 +26,18 @@ type Source = {
   education: Education[];
 };
 
+/** Other links, then Live demo and Code; the same URL is only listed once. */
 function workLinks(w: Work): ViewLink[] {
-  const out: ViewLink[] = [...w.links];
-  if (w.liveUrl) out.push({ label: "Live demo", href: w.liveUrl });
-  if (w.githubUrl) out.push({ label: "Code", href: w.githubUrl });
-  return out;
+  const all: ViewLink[] = [...w.links];
+  if (w.liveUrl) all.push({ label: "Live demo", href: w.liveUrl });
+  if (w.githubUrl) all.push({ label: "Code", href: w.githubUrl });
+  const seen = new Set<string>();
+  return all.filter((l) => {
+    const key = l.href.trim().replace(/\/+$/, "").toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function toView(src: Source, source: PortfolioView["source"]): PortfolioView {
@@ -49,6 +56,10 @@ export function toView(src: Source, source: PortfolioView["source"]): PortfolioV
   const featured = published.filter((w) => w.placement === "featured");
   const archived = published.filter((w) => w.placement === "archive");
 
+  // a work without its own company logo borrows the one from an Experience entry for the same company
+  const expLogos = new Map(
+    src.experiences.filter((e) => e.logo?.url).map((e) => [e.company.trim().toLowerCase(), e.logo!.url] as const),
+  );
   const toProject = (w: Work): ViewProject => ({
     slug: w.slug,
     title: w.title,
@@ -56,6 +67,7 @@ export function toView(src: Source, source: PortfolioView["source"]): PortfolioV
     kind: w.kind,
     company: w.company,
     companyUrl: w.companyUrl,
+    companyLogo: w.companyLogo?.url || (w.company ? expLogos.get(w.company.trim().toLowerCase()) : null) || null,
     role: w.role,
     period: fmtPeriod(w.startDate, w.endDate, w.ongoing, true) || null,
     status: w.status,
@@ -106,6 +118,7 @@ export function toView(src: Source, source: PortfolioView["source"]): PortfolioV
         period: fmtPeriod(e.startDate, e.endDate, e.current, true),
         score: e.score,
         text: e.description,
+        logo: e.logo?.url ?? null,
       },
     }));
 
@@ -214,7 +227,7 @@ async function load(): Promise<PortfolioView> {
 
 /** Cached until an admin save calls updateTag(PORTFOLIO_TAG). */
 // revalidate is only a safety net (e.g. rows edited straight in Neon); admin saves refresh instantly
-const cached = unstable_cache(load, ["portfolio-view-v2"], { tags: [PORTFOLIO_TAG], revalidate: 300 });
+const cached = unstable_cache(load, ["portfolio-view-v3"], { tags: [PORTFOLIO_TAG], revalidate: 300 });
 
 export async function getPortfolio(): Promise<PortfolioView> {
   try {
